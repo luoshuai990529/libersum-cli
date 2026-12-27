@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-import { existsSync, realpathSync } from "node:fs";
+import { existsSync, readFileSync, realpathSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -22,7 +22,7 @@ import { defaultPromptRunner } from "./interaction/prompts.js";
 import { errorResponse, okResponse } from "./output/response.js";
 import { renderResponse, resolveOutputFormat } from "./output/render.js";
 
-const VERSION = "0.1.4";
+const VERSION: string = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).version;
 
 export interface CliDependencies {
   readonly homeDir?: string;
