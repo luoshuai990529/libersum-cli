@@ -84,6 +84,28 @@ npx libersum-cli agent list
 npx libersum-cli doctor
 ```
 
+## 跨设备同步个人 Skill
+
+同步使用独立的私有 GitHub 仓库。请使用可信的来源。默认按清单复制文件，无需管理员权限或软链接，不执行 Skill 中的脚本。需要 Git，通过仓库名克隆和推送时还需要已登录的 GitHub CLI。
+
+```sh
+# 在本地目录保存指定 Skill，重复 --skill 加入更多已检查过的名称
+libersum-cli skill export ./my-profile --skill my-skill
+# 在新设备恢复私有仓库。也可以传入本地目录
+libersum-cli skill restore owner/my-profile --agent codex
+# 更新清单和安装文件
+libersum-cli skill pull owner/my-profile --agent codex
+# 预览和推送已管理项目
+libersum-cli skill push owner/my-profile
+libersum-cli skill push owner/my-profile --yes
+```
+
+- 首次导出前，在空目录运行 `skill export` 可以查看候选名称。导出只写本地快照，首次提交前请自行检查并推送到私有仓库的 main 分支。建议将 `* -text` 写入仓库根目录的 .gitattributes，避免 Git 更改换行符后校验失败。
+- 不指定目录时使用当前目录。使用 owner/repo 时，首次克隆到 ~/.libersum-cli/profiles/owner/repo，之后使用相同的参数访问。restore 读取当前快照，pull 会先做 Git 快进更新。
+- 默认恢复原有分布。可选 shared、codex（包括 shared）、claude-code 或 pi。使用 --dry-run 预览本地导出和恢复。已管理文件更新时保留备份，校验失败或本地冲突会停止安装。
+- skills.json 记录安装位置和已知来源，skills.lock.json 锁定每个目录的内容。主副本和有差异的副本分别存放在 skills/ 和 variants/。本机 ~/.libersum-cli/sync-state.json 仅记录安装位置和校验值。
+- 新名称需显式 --skill 加入。同步前请检查新增内容和敏感信息，内置检查不能识别全部秘密。缺失目录不会触发远端删除。push --yes 仅允许工作区干净且本地与远端 main 一致的私有仓库。
+
 ## 本地开发
 
 ```bash

@@ -4,6 +4,7 @@ import { existsSync, realpathSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { commands, runSync } from "./sync/commands.js";
 import { Command } from "commander";
 import { createInstallPlans } from "./application/create-install-plan.js";
 import { executeInstallPlansWithManifest } from "./application/execute-install-plan.js";
@@ -181,6 +182,22 @@ function createProgram(
         warnings: result.warnings,
       }), resolveOutputFormat(options.format));
     });
+
+  const syncHelp = {
+    export: "Snapshot selected personal skills to a local profile",
+    restore: "Install a local or GitHub profile without overwriting local edits",
+    pull: "Fast-forward the profile on main and restore it",
+    push: "Preview or publish changes to a private GitHub profile",
+  };
+  for (const command of commands) {
+    skillCommand.command(command + " [profile]")
+      .description(syncHelp[command])
+      .option("--skill <name>", "Select a skill, or opt it into export", collect, [])
+      .option("--agent <agent>", "Restore only this agent")
+      .option("--dry-run", "Preview local changes")
+      .option("--yes", "Confirm push")
+      .action((source, options) => runSync(command, source ?? ".", { ...options, home: dependencies.homeDir }));
+  }
 
   return program;
 }
