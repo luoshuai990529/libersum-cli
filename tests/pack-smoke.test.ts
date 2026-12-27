@@ -13,13 +13,21 @@ test("npm package contains the built binary and excludes source files", async ()
     cwd: path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."),
     maxBuffer: 4 * 1024 * 1024,
   });
-  const report = JSON.parse(result.stdout)[0] as { files: Array<{ path: string }> };
+  const report = JSON.parse(result.stdout)[0] as { version: string; files: Array<{ path: string }> };
   const files = report.files.map((file) => file.path);
   const packageJson = JSON.parse(
     await readFile(path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "package.json"), "utf8"),
-  ) as { bin?: Record<string, string> };
+  ) as { version: string; bin?: Record<string, string> };
 
   assert.equal(files.includes("dist/cli.js"), true);
+  for (const module of ["commands", "files", "profile"]) {
+    assert.ok(files.includes(`dist/sync/${module}.js`));
+  }
+  const cli = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "dist/cli.js");
+  const { stdout } = await execFileAsync(process.execPath, [cli, "--version"]);
+  assert.equal(stdout.trim(), packageJson.version);
+  assert.equal(report.version, packageJson.version);
+  assert.equal(files.some(file => /^(?:skills(?:\.lock)?\.json|variants\/|sync-state\.json)/.test(file)), false);
   assert.equal(files.includes("README.md"), true);
   assert.equal(packageJson.bin?.["libersum-cli"], "dist/cli.js");
   assert.equal(files.includes("skills/analyze-project-architecture/SKILL.md"), true);
